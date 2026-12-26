@@ -39,5 +39,6 @@ GLOSSARY = {
 - To compare two channels fairly, compare them within each region. Overall rates can mislead
   because the channels have different mixes of UK and Ireland leads (Simpson's paradox).
 - Leads and their conversions are counted by leads.created_date.
+- Each lead has at most one conversion, so LEFT JOIN leads to conversions does NOT double count.
 """,
 }

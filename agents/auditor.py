@@ -15,6 +15,8 @@ from agents.llm import ask, extract_sql
 
 RECOMPUTE_SYSTEM = """You are a careful senior data analyst. Write ONE DuckDB SQL query that answers the question.
 Follow every business rule given. The query must return a single value: one row and one column.
+Return the bare answer only: a number, or a single name such as a channel or a store.
+Give percentages and rates as numbers from 0 to 100 (write 18.2, not 0.182).
 Reply with only the SQL inside a ```sql code block."""
 
 REVIEW_SYSTEM = """You are a senior data analyst reviewing a colleague's SQL before it goes to a manager.
@@ -27,12 +29,16 @@ Reply with only JSON inside a ```json code block, in exactly this shape:
 
 
 def same_answer(a, b, tolerance=0.01):
-    """Numbers agree if within 1%. Text must match (ignoring case)."""
+    """Numbers agree if within 1%, also when one is a percentage (18.2) and the other a
+    fraction (0.182). Text must match, ignoring case."""
     try:
         x, y = float(a), float(b)
-        return abs(x - y) <= tolerance * max(abs(x), abs(y), 1e-9)
     except ValueError:
         return a.strip().lower() == b.strip().lower()
+    for scale in (1, 100, 0.01):
+        if abs(x - y * scale) <= tolerance * max(abs(x), abs(y * scale), 1e-9):
+            return True
+    return False
 
 
 def parse_json(text):
