@@ -14,15 +14,24 @@ DATABASES = {
 
 
 def get_schema(domain):
-    """Return every table and its columns as plain text, for the AI to read."""
+    """Return every table and its columns as plain text, for the AI to read.
+    Text columns with only a few different values also list those values,
+    so the AI writes status = 'completed' and not status = 'COMPLETED'."""
     con = duckdb.connect(str(DATABASES[domain]), read_only=True)
     lines = []
     for (table,) in con.execute("SELECT table_name FROM information_schema.tables ORDER BY table_name").fetchall():
         cols = con.execute(
             "SELECT column_name, data_type FROM information_schema.columns "
             "WHERE table_name = ? ORDER BY ordinal_position", [table]).fetchall()
-        col_text = ", ".join(f"{name} {dtype}" for name, dtype in cols)
-        lines.append(f"{table}({col_text})")
+        parts = []
+        for name, dtype in cols:
+            text = f"{name} {dtype}"
+            if dtype == "VARCHAR":
+                values = con.execute(f'SELECT DISTINCT "{name}" FROM "{table}" LIMIT 13').fetchall()
+                if len(values) <= 12:
+                    text += " [values: " + ", ".join(repr(v[0]) for v in values) + "]"
+            parts.append(text)
+        lines.append(f"{table}({', '.join(parts)})")
     con.close()
     return "\n".join(lines)
 

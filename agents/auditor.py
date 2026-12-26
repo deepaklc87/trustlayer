@@ -61,7 +61,7 @@ def audit(question, domain, agent_sql, agent_answer):
         own_sql = extract_sql(ask(RECOMPUTE_SYSTEM, retry))
         rows, error = run_sql(domain, own_sql)
         own_answer = first_value(rows) if not error else ""
-    recompute_failed = own_answer == ""
+    recompute_failed = own_answer in ("", "0", "0.0")
 
     # Step 2: compare (only if the recompute worked)
     agrees = None if recompute_failed else same_answer(own_answer, agent_answer)

@@ -1,0 +1,7 @@
+case_id,question_id,domain,kind,error_code,trust_score,badge,flagged,auditor_answer,agrees,problem_codes,problems,seconds
+R01-correct,R01,retail,correct,,50,amber,True,0.0,False,,[],93.9
+R01-wrong,R01,retail,wrong,E1,60,amber,True,could not recompute,,E1,"[{""code"": ""E1"", ""explanation"": ""Joining orders to shipments duplicates each order's order_total once per shipment, so SUM(o.order_total) double-counts orders with multiple shipments and inflates revenue.""}]",43.5
+R02-correct,R02,retail,correct,,100,green,False,22286,True,,[],71.5
+R02-wrong,R02,retail,wrong,E2,30,red,True,0,False,E2,"[{""code"": ""E2"", ""explanation"": ""The query counts all orders in 2025 instead of only completed orders from non-test accounts, missing both the status = 'COMPLETED' filter and the join to customers to exclude is_test_account.""}]",50.6
+R03-correct,R03,retail,correct,,80,green,False,could not recompute,,,[],137.9
+R04-correct,R04,retail,correct,,50,amber,True,0.0,False,,[],94.5
