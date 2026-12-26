@@ -9,7 +9,7 @@ key = os.getenv("NVIDIA_API_KEY")
 print("Key found:", key is not None)
 if key:
     print("Starts with nvapi-:", key.startswith("nvapi-"))
-    print("Key length:", len(key))
+    print("Key ends with:", key[-3:])
     print("Has spaces or quotes:", key != key.strip().strip('"').strip("'"))
 
 client = OpenAI(
